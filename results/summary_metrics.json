@@ -1,0 +1,78 @@
+{
+  "reconciliation": {
+    "all_orders": 6000,
+    "order_items": 10060,
+    "completed_orders": 5523,
+    "total_net_revenue_vnd": 25423149700,
+    "total_gross_profit_vnd": 3302899700,
+    "gross_margin_pct": 12.99,
+    "aov_vnd": 4603141,
+    "repeat_customers": 1415,
+    "total_purchasing_customers": 3445,
+    "repeat_customer_rate_pct": 41.07,
+    "payment_join_trap_revenue_vnd": 27223548400,
+    "payment_join_trap_inflation_pct": 7.08
+  },
+  "query_benchmark_median_ms": [
+    {
+      "id": "Q1",
+      "oltp_b0_ms": 6.98,
+      "star_m1_ms": 6.36,
+      "speedup": 1.1
+    },
+    {
+      "id": "Q2",
+      "oltp_b0_ms": 8.57,
+      "star_m1_ms": 6.63,
+      "speedup": 1.29
+    },
+    {
+      "id": "Q3",
+      "oltp_b0_ms": 6.29,
+      "star_m1_ms": 4.57,
+      "speedup": 1.38
+    },
+    {
+      "id": "Q4",
+      "oltp_b0_ms": 9.41,
+      "star_m1_ms": 10.49,
+      "speedup": 0.9
+    },
+    {
+      "id": "Q5",
+      "oltp_b0_ms": 13.92,
+      "star_m1_ms": 11.18,
+      "speedup": 1.24
+    }
+  ],
+  "dq_error_impact": [
+    {
+      "code": "E1",
+      "desc": "Duplicate 3% (278 rows)",
+      "rev_diff_pct": 2.98,
+      "aov_diff_pct": 2.98,
+      "margin_pct": 12.99
+    },
+    {
+      "code": "E2",
+      "desc": "NULL price/revenue 2.5% (231 rows)",
+      "rev_diff_pct": -2.7,
+      "aov_diff_pct": -2.7,
+      "margin_pct": 13.0
+    },
+    {
+      "code": "E3",
+      "desc": "Orphan product_key 2% (185 rows)",
+      "rev_diff_pct": -1.97,
+      "aov_diff_pct": -0.93,
+      "margin_pct": 12.99
+    },
+    {
+      "code": "E4",
+      "desc": "Invalid domain 1% (93 rows)",
+      "rev_diff_pct": 3.43,
+      "aov_diff_pct": 3.43,
+      "margin_pct": 15.88
+    }
+  ]
+}

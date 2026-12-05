@@ -1,0 +1,9 @@
+category_id,category_code,category_name,target_margin
+1,GPU,GPU (Card đồ họa),0.112
+2,CPU,CPU (Bộ vi xử lý),0.1
+3,MAIN,Mainboard (Bo mạch chủ),0.134
+4,SSD,SSD (Ổ cứng thể rắn),0.143
+5,RAM,RAM (Bộ nhớ trong),0.151
+6,PSU,PSU (Nguồn máy tính),0.172
+7,CASE,Case (Vỏ máy tính),0.215
+8,COOL,Cooling (Tản nhiệt),0.237

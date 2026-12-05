@@ -1,0 +1,23 @@
+{
+  "name": "RetailDW_PTIT_Theme",
+  "dataColors": [
+    "#1F4E79",
+    "#8B1E3F",
+    "#6A3D9A",
+    "#2E8B57",
+    "#D97706",
+    "#4B5563",
+    "#0E7490",
+    "#B91C1C"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1F2937",
+  "tableAccent": "#8B1E3F",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "fontFamily": [{ "val": "Segoe UI" }]
+      }
+    }
+  }
+}

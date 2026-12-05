@@ -1,0 +1,48 @@
+{
+  "dataset": {
+    "name": "Synthetic Computer-Parts Retail Dataset v1.1",
+    "seed": 20261122,
+    "period": "2024-01-01 to 2025-12-31",
+    "days": 731,
+    "categories": 8,
+    "brands": 12,
+    "skus": 160,
+    "stores": 3,
+    "customers": 6200,
+    "orders": 6000,
+    "completed_orders": 5523,
+    "order_items": 10060,
+    "payments": 6259
+  },
+  "database": {
+    "engine": "PostgreSQL 17",
+    "host": "localhost",
+    "port": 5432,
+    "dbname": "retail_dw",
+    "schemas": [
+      "oltp",
+      "stg",
+      "dw",
+      "dq_exp",
+      "app"
+    ]
+  },
+  "benchmark": {
+    "warmup_runs": 1,
+    "measured_runs": 15,
+    "aggregation": "median_ms",
+    "queries": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5"
+    ]
+  },
+  "dq_experiments": {
+    "E1_duplicate_rows": 278,
+    "E2_null_price_rows": 231,
+    "E3_orphan_fk_rows": 185,
+    "E4_invalid_domain_rows": 93
+  }
+}
