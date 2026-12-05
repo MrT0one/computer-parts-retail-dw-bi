@@ -81,8 +81,8 @@ Chi tiết thiết kế 4 phân tầng được mô tả tại [`docs/architectu
 ├── src/                   # Mã nguồn kiểm chứng đối soát và benchmark
 ├── tests/                 # Kiểm thử tự động (unittest)
 ├── webapp/                # Ứng dụng quản lý & dashboard BI (Flask + PostgreSQL)
-├── run_macos.sh           # Khởi chạy 1 lệnh trên macOS
-├── run_win11.bat          # Khởi chạy 1 nhấp chuột trên Windows 11
+├── run_macos.sh           # Khởi chạy trên macOS
+├── run_win11.bat          # Khởi chạy trên Windows 11
 ├── requirements.txt       # Thư viện Python phụ thuộc
 └── README.md              # Tài liệu tổng quan dự án
 ```
@@ -91,14 +91,14 @@ Chi tiết thiết kế 4 phân tầng được mô tả tại [`docs/architectu
 
 Yêu cầu: đã cài **Python 3.10+** và **PostgreSQL 16/17/18** đang chạy cục bộ.
 
-**Trên macOS (Terminal):**
+**Trên macOS:**
 ```bash
 git clone https://github.com/MrT0one/computer-parts-retail-dw-bi.git
 cd computer-parts-retail-dw-bi
 bash run_macos.sh
 ```
 
-**Trên Windows 11 (nhấp đúp `run_win11.bat` hoặc chạy CMD/PowerShell):**
+**Trên Windows 11 (`run_win11.bat` hoặc chạy CMD/PowerShell):**
 ```bat
 git clone https://github.com/MrT0one/computer-parts-retail-dw-bi.git
 cd computer-parts-retail-dw-bi
