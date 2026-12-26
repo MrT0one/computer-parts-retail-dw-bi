@@ -1,0 +1,61 @@
+KPI1_Total_Revenue_BRL =
+CALCULATE(
+    SUM('dw fact_sales'[gross_revenue]),
+    'dw fact_sales'[order_status] = "Completed"
+)
+
+KPI2_Completed_Orders =
+CALCULATE(
+    DISTINCTCOUNT('dw fact_sales'[order_id]),
+    'dw fact_sales'[order_status] = "Completed"
+)
+
+KPI3_AOV_BRL =
+DIVIDE([KPI1_Total_Revenue_BRL], [KPI2_Completed_Orders], 0)
+
+Merchandise_Revenue_BRL =
+CALCULATE(
+    SUM('dw fact_sales'[gross_profit]),
+    'dw fact_sales'[order_status] = "Completed"
+)
+
+Freight_Cost_BRL =
+CALCULATE(
+    SUM('dw fact_sales'[cost_of_goods]),
+    'dw fact_sales'[order_status] = "Completed"
+)
+
+KPI4_Merchandise_Share_Pct =
+DIVIDE([Merchandise_Revenue_BRL], [KPI1_Total_Revenue_BRL], 0)
+
+Total_Units_Sold =
+CALCULATE(
+    SUM('dw fact_sales'[quantity]),
+    'dw fact_sales'[order_status] = "Completed"
+)
+
+Total_Purchasing_Customers =
+CALCULATE(
+    DISTINCTCOUNT('dw fact_sales'[customer_key]),
+    'dw fact_sales'[order_status] = "Completed"
+)
+
+Repeat_Customers =
+COUNTROWS(
+    FILTER(
+        VALUES('dw fact_sales'[customer_key]),
+        CALCULATE(
+            DISTINCTCOUNT('dw fact_sales'[order_id]),
+            'dw fact_sales'[order_status] = "Completed"
+        ) >= 2
+    )
+)
+
+KPI5_Repeat_Customer_Rate =
+DIVIDE([Repeat_Customers], [Total_Purchasing_Customers], 0)
+
+Revenue_Thousand_BRL =
+DIVIDE([KPI1_Total_Revenue_BRL], 1000, 0)
+
+Revenue_Million_BRL =
+DIVIDE([KPI1_Total_Revenue_BRL], 1000000, 0)

@@ -1,0 +1,26 @@
+relationship rel_fact_date
+	fromColumn: 'dw fact_sales'.date_key
+	toColumn: 'dw dim_date'.date_key
+
+relationship rel_fact_product
+	fromColumn: 'dw fact_sales'.product_key
+	toColumn: 'dw dim_product'.product_key
+
+relationship rel_fact_customer
+	fromColumn: 'dw fact_sales'.customer_key
+	toColumn: 'dw dim_customer'.customer_key
+
+relationship rel_fact_store
+	fromColumn: 'dw fact_sales'.store_key
+	toColumn: 'dw dim_store'.store_key
+
+relationship 92d417f2-9271-45bd-b190-5c3cf32d18af
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'dw dim_date'.full_date
+	toColumn: LocalDateTable_f6fe4ff8-fbd8-4fd7-bdfa-15653f7121e9.Date
+
+relationship b363a826-2be8-4be6-884e-4756f4793165
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'dw dim_customer'.registered_date
+	toColumn: LocalDateTable_88d9dbe2-5ebf-490a-b7a5-36c105db4717.Date
+

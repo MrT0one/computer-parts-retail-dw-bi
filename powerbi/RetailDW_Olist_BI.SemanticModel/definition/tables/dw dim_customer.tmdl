@@ -1,0 +1,56 @@
+table 'dw dim_customer'
+	lineageTag: c9b0faba-f6b0-4166-850c-a07bfafd93c2
+
+	column customer_key
+		dataType: int64
+		lineageTag: 60eb5385-7e24-431a-9414-affbf0cc9670
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column customer_code
+		dataType: string
+		lineageTag: 1cd47f78-55a3-4072-ace8-bb71f1017ca3
+		summarizeBy: none
+		sourceColumn: customer_code
+
+	column segment
+		dataType: string
+		lineageTag: 03df5b7c-1690-44d7-8a32-15a3d84cffc5
+		summarizeBy: none
+		sourceColumn: segment
+
+	column city
+		dataType: string
+		lineageTag: f6417f82-6ba0-44f9-af92-b5ab3c5826ba
+		summarizeBy: none
+		sourceColumn: city
+
+	column region
+		dataType: string
+		lineageTag: 792f7b00-f36c-4562-91b8-0a5a187fde13
+		summarizeBy: none
+		sourceColumn: region
+
+	column registered_date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: f5432914-1785-4e2b-9a34-0a18db3823dd
+		summarizeBy: none
+		sourceColumn: registered_date
+
+		variation Variation
+			isDefault
+			relationship: b363a826-2be8-4be6-884e-4756f4793165
+			defaultHierarchy: LocalDateTable_88d9dbe2-5ebf-490a-b7a5-36c105db4717.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition dw_dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "retail_dw"),
+				    Data = Source{[Schema="dw", Item="dim_customer"]}[Data]
+				in
+				    Data
+

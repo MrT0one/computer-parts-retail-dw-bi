@@ -1,0 +1,57 @@
+table DQ_Error_Impact
+	lineageTag: b2f1cba0-be69-435f-8bfc-81fedabbe258
+
+	column Code
+		dataType: string
+		lineageTag: 57782aa6-4107-47d6-b148-fff44d8335ee
+		summarizeBy: none
+		sourceColumn: Code
+
+	column Scenario
+		dataType: string
+		lineageTag: 74320cd1-62cb-498a-972a-46b0f4941134
+		summarizeBy: none
+		sourceColumn: Scenario
+
+	column Affected_Rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: 0124a73e-95cb-40e1-b8c1-7c6336ee11a3
+		summarizeBy: sum
+		sourceColumn: Affected_Rows
+
+	column Rev_Diff_Pct
+		dataType: double
+		formatString: +0.00;-0.00;0.00
+		lineageTag: c7da5a3a-d873-4557-a470-32555b4562e7
+		summarizeBy: sum
+		sourceColumn: Rev_Diff_Pct
+
+	column AOV_Diff_Pct
+		dataType: double
+		formatString: +0.00;-0.00;0.00
+		lineageTag: 77ee69f8-6e97-45a6-9bd4-5235aba964c7
+		summarizeBy: sum
+		sourceColumn: AOV_Diff_Pct
+
+	column Merch_Share_Pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: df202fa4-c6b1-43b8-9959-c62dd5740a5c
+		summarizeBy: sum
+		sourceColumn: Merch_Share_Pct
+
+	partition DQ_Error_Impact = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Code=text, Scenario=text, Affected_Rows=Int64.Type, Rev_Diff_Pct=number, AOV_Diff_Pct=number, Merch_Share_Pct=number], {
+				        {"JoinTrap", "Bay Join thanh toan (Olist 1:N)", 4951, 4.50, 4.50, 85.74},
+				        {"E4", "E4: Sai mien gia tri (1% - 1.102 dong)", 1102, 3.66, 3.66, 86.25},
+				        {"E1", "E1: Trung lap dong (3% - 3.306 dong)", 3306, 2.97, 2.97, 85.74},
+				        {"E3", "E3: Khoa ngoai mo coi (2% - 2.204 dong)", 2204, -2.00, -0.17, 85.74},
+				        {"E2", "E2: Thieu gia/doanh thu (2.5% - 2.755 dong)", 2755, -2.58, -2.58, 85.75}
+				    })
+				in
+				    Source
+

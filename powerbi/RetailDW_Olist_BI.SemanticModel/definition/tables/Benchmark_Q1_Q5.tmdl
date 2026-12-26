@@ -1,0 +1,50 @@
+table Benchmark_Q1_Q5
+	lineageTag: a248aa58-01c6-4444-a874-dc700a5e7f5f
+
+	column Query
+		dataType: string
+		lineageTag: 11d2558f-0239-431b-a6c5-f3ec8009f905
+		summarizeBy: none
+		sourceColumn: Query
+
+	column Description
+		dataType: string
+		lineageTag: 503472d2-9123-48d2-92ac-d8a597520cae
+		summarizeBy: none
+		sourceColumn: Description
+
+	column OLTP_B0_ms
+		dataType: double
+		formatString: 0.00
+		lineageTag: 573d21bd-5cab-4598-8e9f-e4b6a594434b
+		summarizeBy: sum
+		sourceColumn: OLTP_B0_ms
+
+	column Star_M1_ms
+		dataType: double
+		formatString: 0.00
+		lineageTag: 3453c813-62d5-4932-98f2-0559e797b62d
+		summarizeBy: sum
+		sourceColumn: Star_M1_ms
+
+	column Speedup
+		dataType: double
+		formatString: 0.00
+		lineageTag: 2d2ecbc5-c517-4571-907b-5a95bc9ade5d
+		summarizeBy: sum
+		sourceColumn: Speedup
+
+	partition Benchmark_Q1_Q5 = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Query=text, Description=text, OLTP_B0_ms=number, Star_M1_ms=number, Speedup=number], {
+				        {"Q1", "Doanh thu va tien hang theo thang", 68.37, 42.31, 1.62},
+				        {"Q2", "Co cau theo 74 danh muc", 36.39, 20.49, 1.78},
+				        {"Q3", "Top 10 khu vuc nguoi ban", 107.61, 90.73, 1.19},
+				        {"Q4", "Doanh thu va AOV theo hub & KH", 189.51, 173.65, 1.09},
+				        {"Q5", "Da chieu Quy x Danh muc x Kenh", 112.96, 52.93, 2.13}
+				    })
+				in
+				    Source
+

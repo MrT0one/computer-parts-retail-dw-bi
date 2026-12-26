@@ -1,0 +1,126 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "tbl_3_4_bench",
+  "position": {
+    "x": 20,
+    "y": 445,
+    "z": 3000,
+    "height": 255,
+    "width": 615,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Benchmark_Q1_Q5"
+                    }
+                  },
+                  "Property": "Query"
+                }
+              },
+              "queryRef": "Benchmark_Q1_Q5.Query"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Benchmark_Q1_Q5"
+                    }
+                  },
+                  "Property": "Description"
+                }
+              },
+              "queryRef": "Benchmark_Q1_Q5.Description"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Benchmark_Q1_Q5"
+                        }
+                      },
+                      "Property": "OLTP_B0_ms"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Benchmark_Q1_Q5.OLTP_B0_ms)"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Benchmark_Q1_Q5"
+                        }
+                      },
+                      "Property": "Star_M1_ms"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Benchmark_Q1_Q5.Star_M1_ms)"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Benchmark_Q1_Q5"
+                        }
+                      },
+                      "Property": "Speedup"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Benchmark_Q1_Q5.Speedup)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bảng 3.4: Kết quả đo hiệu năng Q1–Q5 trên PostgreSQL'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

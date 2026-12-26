@@ -1,0 +1,100 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "fig3_6_bench",
+  "position": {
+    "x": 20,
+    "y": 70,
+    "z": 1000,
+    "height": 360,
+    "width": 615,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Benchmark_Q1_Q5"
+                    }
+                  },
+                  "Property": "Query"
+                }
+              },
+              "queryRef": "Benchmark_Q1_Q5.Query",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Benchmark_Q1_Q5"
+                        }
+                      },
+                      "Property": "OLTP_B0_ms"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Benchmark_Q1_Q5.OLTP_B0_ms)"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Benchmark_Q1_Q5"
+                        }
+                      },
+                      "Property": "Star_M1_ms"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Benchmark_Q1_Q5.Star_M1_ms)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Hình 3.6: Thời gian thực thi trung vị OLTP (B0) vs Star (M1) (ms)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,68 @@
+table 'dw dim_product'
+	lineageTag: 51c2a604-3d5e-4754-9b38-85e0066f71f1
+
+	column product_key
+		dataType: int64
+		lineageTag: cc95c616-83aa-49f6-8ed2-3dd7398d0e50
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column product_id
+		dataType: int64
+		lineageTag: 56835b62-a606-4f35-ac25-6160c3f630bd
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column sku
+		dataType: string
+		lineageTag: f7fd7ef1-bf06-4ddd-91d2-21a6fef4b9bd
+		summarizeBy: none
+		sourceColumn: sku
+
+	column product_name
+		dataType: string
+		lineageTag: e532f976-0c6d-4781-b9e1-e718e38e021c
+		summarizeBy: none
+		sourceColumn: product_name
+
+	column category_code
+		dataType: string
+		lineageTag: aa6e9b06-5eb4-4a11-b452-e9abd73ba752
+		summarizeBy: none
+		sourceColumn: category_code
+
+	column category_name
+		dataType: string
+		lineageTag: 484e98eb-fcd0-47cf-8004-f667f6a9025b
+		summarizeBy: none
+		sourceColumn: category_name
+
+	column brand_name
+		dataType: string
+		lineageTag: 0ce273c7-4e5f-40c9-a2fd-69b58fc11f56
+		summarizeBy: none
+		sourceColumn: brand_name
+
+	column list_price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9630e935-8651-4fa2-bedb-311bc44c06d8
+		summarizeBy: none
+		sourceColumn: list_price
+
+	column standard_cost
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 492103d4-72a0-470c-8ef1-7aed9298cad9
+		summarizeBy: none
+		sourceColumn: standard_cost
+
+	partition dw_dim_product = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "retail_dw"),
+				    Data = Source{[Schema="dw", Item="dim_product"]}[Data]
+				in
+				    Data
+

@@ -1,0 +1,42 @@
+table 'dw dim_store'
+	lineageTag: d0ea04e3-0a3f-48b4-ae6e-22c380a519a7
+
+	column store_key
+		dataType: int64
+		lineageTag: e74d0697-c805-4d35-ab53-2e78d068980f
+		summarizeBy: none
+		sourceColumn: store_key
+
+	column store_name
+		dataType: string
+		lineageTag: b1cd21b5-60e1-495f-bd80-9aefac2460b2
+		summarizeBy: none
+		sourceColumn: store_name
+
+	column city
+		dataType: string
+		lineageTag: 1f7f0943-054a-4b9f-8ace-e8a677b5f9f2
+		summarizeBy: none
+		sourceColumn: city
+
+	column region
+		dataType: string
+		lineageTag: 256a5e46-0ad2-4e87-a46e-e808623c60b1
+		summarizeBy: none
+		sourceColumn: region
+
+	column channel_type
+		dataType: string
+		lineageTag: 3ac42a25-019f-4bef-b8ff-15a0d094e0fb
+		summarizeBy: none
+		sourceColumn: channel_type
+
+	partition dw_dim_store = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "retail_dw"),
+				    Data = Source{[Schema="dw", Item="dim_store"]}[Data]
+				in
+				    Data
+

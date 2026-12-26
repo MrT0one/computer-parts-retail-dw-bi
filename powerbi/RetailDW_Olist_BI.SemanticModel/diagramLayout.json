@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 819.58888284706745,
+            "y": 363.51624620092252
+          },
+          "nodeIndex": "Benchmark_Q1_Q5",
+          "nodeLineageTag": "a248aa58-01c6-4444-a874-dc700a5e7f5f",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1103.5888828470675,
+            "y": 351.51624620092252
+          },
+          "nodeIndex": "DQ_Error_Impact",
+          "nodeLineageTag": "b2f1cba0-be69-435f-8bfc-81fedabbe258",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 413.95009589931266,
+            "y": -50
+          },
+          "nodeIndex": "dw dim_customer",
+          "nodeLineageTag": "c9b0faba-f6b0-4166-850c-a07bfafd93c2",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 306.48671163668337
+          },
+          "nodeIndex": "dw dim_date",
+          "nodeLineageTag": "98792f16-6ff2-409c-8ceb-c7206017d117",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 216.40474107151368,
+            "y": 581.03249240184493
+          },
+          "nodeIndex": "dw dim_product",
+          "nodeLineageTag": "51c2a604-3d5e-4754-9b38-85e0066f71f1",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 585.58888284706745,
+            "y": 579.34489906808449
+          },
+          "nodeIndex": "dw dim_store",
+          "nodeLineageTag": "d0ea04e3-0a3f-48b4-ae6e-22c380a519a7",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.64104596590664,
+            "y": 227.34053011014544
+          },
+          "nodeIndex": "dw fact_sales",
+          "nodeLineageTag": "d348408d-6d4c-4ed3-838f-085d0f75fd25",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,25 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["dw fact_sales","dw dim_date","dw dim_product","dw dim_customer","dw dim_store","Benchmark_Q1_Q5","DQ_Error_Impact"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'dw fact_sales'
+ref table 'dw dim_date'
+ref table 'dw dim_product'
+ref table 'dw dim_customer'
+ref table 'dw dim_store'
+ref table Benchmark_Q1_Q5
+ref table DQ_Error_Impact
+ref table DateTableTemplate_35d897e8-0874-430c-8e41-089120f54e5f
+ref table LocalDateTable_f6fe4ff8-fbd8-4fd7-bdfa-15653f7121e9
+ref table LocalDateTable_88d9dbe2-5ebf-490a-b7a5-36c105db4717
+

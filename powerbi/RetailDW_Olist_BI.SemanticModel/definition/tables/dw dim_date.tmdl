@@ -1,0 +1,62 @@
+table 'dw dim_date'
+	lineageTag: 98792f16-6ff2-409c-8ceb-c7206017d117
+
+	column date_key
+		dataType: int64
+		lineageTag: 6ea1b56f-456d-4487-a216-1a2d45458b41
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column full_date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: a9967093-07af-4550-ae96-7f70ff08e12d
+		summarizeBy: none
+		sourceColumn: full_date
+
+		variation Variation
+			isDefault
+			relationship: 92d417f2-9271-45bd-b190-5c3cf32d18af
+			defaultHierarchy: LocalDateTable_f6fe4ff8-fbd8-4fd7-bdfa-15653f7121e9.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		lineageTag: a62ee54f-ce12-48dc-aa49-48e380dcb5b2
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		lineageTag: 77618b7d-0134-4427-8952-bf4908c1daac
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		lineageTag: 911b7795-bb49-4620-b1f2-e3c9430fad9f
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_label
+		dataType: string
+		lineageTag: 9426f658-b8b3-4ebe-9467-047070405acc
+		summarizeBy: none
+		sourceColumn: month_label
+
+	partition dw_dim_date = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "retail_dw"),
+				    Data = Source{[Schema="dw", Item="dim_date"]}[Data]
+				in
+				    Data
+

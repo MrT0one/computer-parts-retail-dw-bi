@@ -1,0 +1,139 @@
+table 'dw fact_sales'
+	lineageTag: d348408d-6d4c-4ed3-838f-085d0f75fd25
+
+	measure KPI1_Total_Revenue_BRL = CALCULATE(SUM('dw fact_sales'[gross_revenue]), 'dw fact_sales'[order_status] = "Completed")
+		formatString: #,0.00
+		lineageTag: b7691b1c-7a5b-4722-909e-f89dc0af9c01
+
+	measure KPI2_Completed_Orders = CALCULATE(DISTINCTCOUNT('dw fact_sales'[order_id]), 'dw fact_sales'[order_status] = "Completed")
+		formatString: #,0
+		lineageTag: adf0fc76-0cc1-4258-b7f0-0adce43bcd18
+
+	measure KPI3_AOV_BRL = DIVIDE([KPI1_Total_Revenue_BRL], [KPI2_Completed_Orders], 0)
+		formatString: #,0.00
+		lineageTag: 967cf30c-162a-4361-96da-19b2d2fd9e50
+
+	measure Merchandise_Revenue_BRL = CALCULATE(SUM('dw fact_sales'[gross_profit]), 'dw fact_sales'[order_status] = "Completed")
+		formatString: #,0.00
+		lineageTag: 4aa496cd-b472-4a1c-a060-67b3c191b8fc
+
+	measure Freight_Cost_BRL = CALCULATE(SUM('dw fact_sales'[cost_of_goods]), 'dw fact_sales'[order_status] = "Completed")
+		formatString: #,0.00
+		lineageTag: 0132154a-b4da-4ce4-80f2-d3499ea36993
+
+	measure KPI4_Merchandise_Share_Pct = DIVIDE([Merchandise_Revenue_BRL], [KPI1_Total_Revenue_BRL], 0)
+		formatString: 0.00%
+		lineageTag: 66ace3f0-8c1e-4ad7-b522-b3cfba429580
+
+	measure Total_Units_Sold = CALCULATE(SUM('dw fact_sales'[quantity]), 'dw fact_sales'[order_status] = "Completed")
+		formatString: #,0
+		lineageTag: d5b59f4d-fac9-4901-b2dd-06fd1d0bcbd8
+
+	measure Total_Purchasing_Customers = CALCULATE(DISTINCTCOUNT('dw fact_sales'[customer_key]), 'dw fact_sales'[order_status] = "Completed")
+		formatString: #,0
+		lineageTag: c90c32c1-bef0-4963-9b56-9dac1979d4e4
+
+	measure Repeat_Customers = COUNTROWS(FILTER(VALUES('dw fact_sales'[customer_key]), CALCULATE(DISTINCTCOUNT('dw fact_sales'[order_id]), 'dw fact_sales'[order_status] = "Completed") >= 2))
+		formatString: #,0
+		lineageTag: dc96725a-e9bf-493d-916b-f925eabf6554
+
+	measure KPI5_Repeat_Customer_Rate = DIVIDE([Repeat_Customers], [Total_Purchasing_Customers], 0)
+		formatString: 0.00%
+		lineageTag: d392b668-51d9-45e1-9ea0-5ba223ddc0ff
+
+	measure Revenue_Thousand_BRL = DIVIDE([KPI1_Total_Revenue_BRL], 1000, 0)
+		formatString: #,0.00
+		lineageTag: ff4d7964-c0de-4b4d-ab48-cddd281881b8
+
+	measure Merchandise_Thousand_BRL = DIVIDE([Merchandise_Revenue_BRL], 1000, 0)
+		formatString: #,0.00
+		lineageTag: ce5a1802-3e96-422f-b9ae-f7bb2030f876
+
+	measure Revenue_Million_BRL = DIVIDE([KPI1_Total_Revenue_BRL], 1000000, 0)
+		formatString: #,0.00
+		lineageTag: a233b96f-b8ab-4258-a4e2-985f60552e0c
+
+	column sales_key
+		dataType: int64
+		lineageTag: c5149959-0442-4811-9209-f524f266e51f
+		summarizeBy: none
+		sourceColumn: sales_key
+
+	column order_item_id
+		dataType: int64
+		lineageTag: 1161adb8-6625-4e8d-a7c7-b45f98c38b41
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	column order_id
+		dataType: int64
+		lineageTag: 8bec5bcf-7d9f-4e33-b5fc-de0a47abd257
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column date_key
+		dataType: int64
+		lineageTag: b807dd3a-530f-4ddd-82f2-8e55b0f5809c
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column product_key
+		dataType: int64
+		lineageTag: bf0c210c-6f4f-4ab8-89ae-d357228fd04d
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column customer_key
+		dataType: int64
+		lineageTag: 223ba5d3-f53e-4b02-b227-63dbad6c64b7
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column store_key
+		dataType: int64
+		lineageTag: 5b7995d1-24e3-4831-834e-971f0b74e0ae
+		summarizeBy: none
+		sourceColumn: store_key
+
+	column order_status
+		dataType: string
+		lineageTag: 615eef5a-48e8-4d8b-97fe-48402fd7491d
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column quantity
+		dataType: int64
+		lineageTag: 41457f5a-b316-4acc-b65d-916ef90995e2
+		summarizeBy: sum
+		sourceColumn: quantity
+
+	column gross_revenue
+		dataType: double
+		formatString: #,0.00
+		lineageTag: cbdc0139-15a3-4356-9c44-61d26193894c
+		summarizeBy: sum
+		sourceColumn: gross_revenue
+
+	column cost_of_goods
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5c97324e-766c-4524-a864-7da5d267465e
+		summarizeBy: sum
+		sourceColumn: cost_of_goods
+
+	column gross_profit
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5ca66331-7b1b-44c5-8224-d1df627b0048
+		summarizeBy: sum
+		sourceColumn: gross_profit
+
+	partition dw_fact_sales = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "retail_dw"),
+				    Data = Source{[Schema="dw", Item="fact_sales"]}[Data]
+				in
+				    Data
+

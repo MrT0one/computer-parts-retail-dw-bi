@@ -1,0 +1,95 @@
+{
+  "dataset": "Olist Brazilian E-Commerce Public Dataset (Kaggle)",
+  "period": "2016-09-04 to 2018-10-17",
+  "reconciliation": {
+    "all_orders": 99441,
+    "orders_with_items": 98666,
+    "order_items": 112650,
+    "completed_orders": 96478,
+    "total_revenue_brl": 15419773.75,
+    "merchandise_revenue_brl": 13221498.11,
+    "freight_brl": 2198275.64,
+    "merchandise_share_pct": 85.74,
+    "aov_brl": 159.83,
+    "repeat_customers": 2801,
+    "total_purchasing_customers": 93358,
+    "repeat_customer_rate_pct": 3.0,
+    "payment_join_trap_revenue_brl": 16114019.06,
+    "payment_join_trap_inflation_pct": 4.5
+  },
+  "query_benchmark_median_ms": [
+    {
+      "id": "Q1",
+      "oltp_b0_ms": 68.37,
+      "star_m1_ms": 42.31,
+      "speedup": 1.62,
+      "match": true
+    },
+    {
+      "id": "Q2",
+      "oltp_b0_ms": 36.39,
+      "star_m1_ms": 20.49,
+      "speedup": 1.78,
+      "match": true
+    },
+    {
+      "id": "Q3",
+      "oltp_b0_ms": 107.61,
+      "star_m1_ms": 90.73,
+      "speedup": 1.19,
+      "match": true
+    },
+    {
+      "id": "Q4",
+      "oltp_b0_ms": 189.51,
+      "star_m1_ms": 173.65,
+      "speedup": 1.09,
+      "match": true
+    },
+    {
+      "id": "Q5",
+      "oltp_b0_ms": 112.96,
+      "star_m1_ms": 52.93,
+      "speedup": 2.13,
+      "match": true
+    }
+  ],
+  "dq_error_impact": [
+    {
+      "code": "E1",
+      "affected_rows": 3306,
+      "revenue_brl": 15877778.0,
+      "rev_diff_pct": 2.97,
+      "aov_diff_pct": 2.97,
+      "merch_share_pct": 85.74,
+      "share_diff_pp": 0.0
+    },
+    {
+      "code": "E2",
+      "affected_rows": 2755,
+      "revenue_brl": 15021410.96,
+      "rev_diff_pct": -2.58,
+      "aov_diff_pct": -2.58,
+      "merch_share_pct": 85.75,
+      "share_diff_pp": 0.01
+    },
+    {
+      "code": "E3",
+      "affected_rows": 2204,
+      "revenue_brl": 15111774.55,
+      "rev_diff_pct": -2.0,
+      "aov_diff_pct": -0.17,
+      "merch_share_pct": 85.74,
+      "share_diff_pp": 0.0
+    },
+    {
+      "code": "E4",
+      "affected_rows": 1102,
+      "revenue_brl": 15984829.85,
+      "rev_diff_pct": 3.66,
+      "aov_diff_pct": 3.66,
+      "merch_share_pct": 86.25,
+      "share_diff_pp": 0.51
+    }
+  ]
+}

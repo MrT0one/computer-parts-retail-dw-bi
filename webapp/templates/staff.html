@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GearCore POS — Cổng Nhân viên</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex">
+  <aside class="w-60 bg-slate-950 text-slate-300 flex flex-col shrink-0">
+    <div class="px-5 py-5 border-b border-slate-800 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center"><i class="fa-solid fa-microchip"></i></div>
+      <div>
+        <div class="font-extrabold text-white text-sm tracking-tight">GearCore POS</div>
+        <div class="text-[11px] text-slate-400">Quầy bán lẻ & Kho</div>
+      </div>
+    </div>
+    <nav class="p-3 space-y-1 flex-1 text-[13px]">
+      <button onclick="switchTab('pos')" id="nav-pos" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold"><i class="fa-solid fa-cash-register w-4"></i><span>Bán hàng POS</span></button>
+      <button onclick="switchTab('stock')" id="nav-stock" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-arrows-left-right w-4"></i><span>Nhập / Xuất kho</span></button>
+      <button onclick="switchTab('cash')" id="nav-cash" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-wallet w-4"></i><span>Sổ quỹ Thu / Chi</span></button>
+      <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300">
+        <i class="fa-solid fa-boxes-stacked w-4"></i><span>Tồn kho</span>
+        <span id="lowBadge" class="ml-auto text-[10px] bg-amber-400 text-slate-950 font-bold px-1.5 py-0.5 rounded-full hidden">0</span>
+      </button>
+      {% if user.role == 'admin' %}
+      <a href="/admin" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-emerald-400 mt-4 border-t border-slate-800 pt-4"><i class="fa-solid fa-chart-line w-4"></i><span>Admin BI</span></a>
+      {% endif %}
+    </nav>
+    <div class="p-4 border-t border-slate-800 flex items-center justify-between text-xs gap-1">
+      <div class="truncate">
+        <div id="sidebarFullName" class="font-semibold text-white truncate">{{ user.full_name }}</div>
+        <div class="text-slate-400 text-[11px]">@{{ user.username }}</div>
+      </div>
+      <div class="flex items-center shrink-0">
+        <button onclick="openProfileModal()" title="Sửa thông tin & mật khẩu" class="text-slate-400 hover:text-indigo-400 p-1.5"><i class="fa-solid fa-user-pen"></i></button>
+        <a href="/logout" title="Đăng xuất" class="text-slate-400 hover:text-rose-400 p-1.5"><i class="fa-solid fa-right-from-bracket"></i></a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between">
+      <h1 id="pageTitle" class="text-base font-bold text-slate-900">Bán hàng POS</h1>
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200"><i class="fa-solid fa-circle text-[7px] mr-1.5"></i>Trực tuyến</span>
+      </div>
+    </header>
+
+    <main class="p-5 flex-1 overflow-y-auto">
+      <div id="toast" class="hidden fixed bottom-5 right-5 px-5 py-3 rounded-xl shadow-xl text-xs font-semibold z-50 text-white"></div>
+      <section id="tab-pos" class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+          <div class="p-4 border-b border-slate-100 space-y-3">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+              <input id="posSearch" oninput="renderPosCatalog()" placeholder="Tìm mã SKU, sản phẩm, khu vực..."
+                class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div id="posCatPills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div id="posGrid" class="p-4 grid grid-cols-2 lg:grid-cols-3 gap-3 max-h-[600px] overflow-y-auto"></div>
+        </div>
+
+        <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b">
+              <h2 class="font-bold text-sm text-slate-900">Giỏ hàng</h2>
+              <button onclick="clearCart()" class="text-xs text-rose-600 hover:underline font-medium">Xóa hết</button>
+            </div>
+            <div id="cartItems" class="divide-y max-h-64 overflow-y-auto my-2 text-xs"></div>
+          </div>
+
+          <div class="space-y-3 pt-4 border-t text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block font-semibold text-slate-500 mb-1">Chi nhánh</label><select id="posStore" class="w-full border border-slate-200 rounded-xl px-2.5 py-2"></select></div>
+              <div><label class="block font-semibold text-slate-500 mb-1">Khách hàng</label><select id="posCustomer" class="w-full border border-slate-200 rounded-xl px-2.5 py-2"></select></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-500 mb-1">Thanh toán</label>
+                <select id="posPayMethod" class="w-full border border-slate-200 rounded-xl px-2.5 py-2">
+                  <option>Chuyển khoản</option><option>Tiền mặt</option><option>Thẻ ghi nợ</option><option>Voucher</option><option>Thẻ tín dụng</option>
+                </select>
+              </div>
+              <div class="flex items-end pb-2">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                  <input type="checkbox" id="posSplit" class="rounded text-indigo-600" /><span>Thanh toán 2 đợt</span>
+                </label>
+              </div>
+            </div>
+            <input id="posNote" placeholder="Ghi chú đơn..." class="w-full border border-slate-200 rounded-xl px-3 py-2" />
+            <div class="bg-slate-900 text-white rounded-xl p-4 flex items-center justify-between">
+              <span class="text-slate-300 font-medium">Tổng thanh toán</span>
+              <span id="cartTotal" class="text-lg font-extrabold text-emerald-400">0.00 R$</span>
+            </div>
+            <button onclick="checkoutPos()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl shadow-md shadow-indigo-600/20 transition">
+              Thanh toán & In hóa đơn
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="tab-stock" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
+          <h2 class="font-bold text-sm text-slate-900 mb-4">Phiếu Nhập / Xuất kho</h2>
+          <form id="stockForm" class="space-y-3 text-xs">
+            <div><label class="block font-semibold text-slate-500 mb-1">Loại phiếu</label><select id="stType" class="w-full border rounded-xl px-3 py-2"><option value="IN">Nhập kho (IN)</option><option value="OUT">Xuất kho (OUT)</option></select></div>
+            <div><label class="block font-semibold text-slate-500 mb-1">Chi nhánh</label><select id="stStore" class="w-full border rounded-xl px-3 py-2"></select></div>
+            <div><label class="block font-semibold text-slate-500 mb-1">Sản phẩm (SKU)</label><select id="stProduct" class="w-full border rounded-xl px-3 py-2"></select></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block font-semibold text-slate-500 mb-1">Số lượng</label><input type="number" id="stQty" min="1" value="1" required class="w-full border rounded-xl px-3 py-2" /></div>
+              <div><label class="block font-semibold text-slate-500 mb-1">Đơn giá (BRL)</label><input type="number" id="stPrice" min="0" step="0.01" required class="w-full border rounded-xl px-3 py-2" /></div>
+            </div>
+            <div><label class="block font-semibold text-slate-500 mb-1">Ghi chú</label><input id="stNote" placeholder="Số chứng từ / lô hàng..." class="w-full border rounded-xl px-3 py-2" /></div>
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl">Lưu phiếu kho</button>
+          </form>
+        </div>
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="font-bold text-sm">Lịch sử Kho</h2>
+            <div class="flex gap-2">
+              <select id="stFilter" onchange="loadMovements()" class="border rounded-lg px-2.5 py-1.5 text-xs"><option value="ALL">Tất cả</option><option value="IN">Nhập</option><option value="OUT">Xuất</option></select>
+              <a href="/api/export/movements" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">CSV</a>
+            </div>
+          </div>
+          <div class="overflow-x-auto max-h-[540px]">
+            <table class="w-full text-xs text-left"><thead class="bg-slate-50 uppercase text-slate-500 border-b sticky top-0"><tr><th class="p-2.5">Thời gian</th><th class="p-2.5">Loại</th><th class="p-2.5">SKU / Sản phẩm</th><th class="p-2.5">Kho</th><th class="p-2.5 text-right">SL</th><th class="p-2.5 text-right">Giá trị</th></tr></thead><tbody id="stockTable" class="divide-y"></tbody></table>
+          </div>
+        </div>
+      </section>
+      <section id="tab-cash" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
+          <h2 class="font-bold text-sm text-slate-900 mb-4">Phiếu Thu / Chi</h2>
+          <form id="cashForm" class="space-y-3 text-xs">
+            <div><label class="block font-semibold text-slate-500 mb-1">Loại</label><select id="csType" class="w-full border rounded-xl px-3 py-2"><option value="IN">Thu tiền</option><option value="OUT">Chi tiền</option></select></div>
+            <div><label class="block font-semibold text-slate-500 mb-1">Chi nhánh</label><select id="csStore" class="w-full border rounded-xl px-3 py-2"></select></div>
+            <div><label class="block font-semibold text-slate-500 mb-1">Hình thức</label><select id="csMethod" class="w-full border rounded-xl px-3 py-2"><option>Tiền mặt</option><option>Chuyển khoản</option><option>Thẻ ghi nợ</option><option>Voucher</option><option>Thẻ tín dụng</option></select></div>
+            <div><label class="block font-semibold text-slate-500 mb-1">Số tiền (BRL)</label><input type="number" id="csAmount" min="0.01" step="0.01" required class="w-full border rounded-xl px-3 py-2" /></div>
+            <div><label class="block font-semibold text-slate-500 mb-1">Nội dung</label><input id="csDesc" required class="w-full border rounded-xl px-3 py-2" /></div>
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl">Ghi sổ</button>
+          </form>
+        </div>
+        <div class="lg:col-span-8 space-y-4">
+          <div class="grid grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-2xl border shadow-sm"><div class="text-xs text-slate-500">Tổng Thu</div><div id="sumIn" class="text-lg font-extrabold text-emerald-600 mt-1">0.00 R$</div></div>
+            <div class="bg-white p-4 rounded-2xl border shadow-sm"><div class="text-xs text-slate-500">Tổng Chi</div><div id="sumOut" class="text-lg font-extrabold text-rose-600 mt-1">0.00 R$</div></div>
+            <div class="bg-white p-4 rounded-2xl border shadow-sm"><div class="text-xs text-slate-500">Tồn quỹ</div><div id="sumNet" class="text-lg font-extrabold text-indigo-600 mt-1">0.00 R$</div></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex justify-between items-center mb-3">
+              <h2 class="font-bold text-sm">Sổ quỹ</h2>
+              <div class="flex gap-2">
+                <select id="csFilter" onchange="loadCash()" class="border rounded-lg px-2.5 py-1.5 text-xs"><option value="ALL">Tất cả</option><option value="IN">Thu</option><option value="OUT">Chi</option></select>
+                <a href="/api/export/cash" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">CSV</a>
+              </div>
+            </div>
+            <div class="overflow-x-auto max-h-[430px]"><table class="w-full text-xs text-left"><thead class="bg-slate-50 uppercase text-slate-500 border-b sticky top-0"><tr><th class="p-2.5">Thời gian</th><th class="p-2.5">Loại</th><th class="p-2.5">Chi nhánh</th><th class="p-2.5">Diễn giải</th><th class="p-2.5 text-right">Số tiền</th></tr></thead><tbody id="cashTable" class="divide-y"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+      <section id="tab-inventory" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <span id="invValBadge" class="text-xs bg-indigo-50 text-indigo-700 font-bold px-3 py-1.5 rounded-full"></span>
+          <div class="flex flex-wrap gap-2">
+            <input id="invSearch" oninput="loadInventory()" placeholder="Tìm SKU, tên..." class="border rounded-lg px-3 py-1.5 text-xs w-52" />
+            <select id="invCat" onchange="loadInventory()" class="border rounded-lg px-2.5 py-1.5 text-xs"></select>
+            <select id="invStatus" onchange="loadInventory()" class="border rounded-lg px-2.5 py-1.5 text-xs"><option value="ALL">Mọi trạng thái</option><option value="OK">Còn hàng</option><option value="LOW">Sắp hết</option><option value="OUT">Hết hàng</option></select>
+            <a href="/api/export/inventory" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">CSV</a>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-[560px]">
+          <table class="w-full text-xs text-left"><thead class="bg-slate-50 uppercase text-slate-500 border-b sticky top-0"><tr><th class="p-2.5">SKU</th><th class="p-2.5">Sản phẩm</th><th class="p-2.5">Hãng</th><th class="p-2.5 text-right">Giá bán</th><th class="p-2.5 text-center">Tồn</th><th class="p-2.5 text-center">Trạng thái</th><th class="p-2.5 text-center">Kiểm kê</th></tr></thead><tbody id="invTable" class="divide-y"></tbody></table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="receiptModal" class="hidden fixed inset-0 bg-slate-950/60 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="text-center border-b pb-3"><div class="font-extrabold text-base text-slate-900">HÓA ĐƠN BÁN HÀNG</div><div id="rcMeta" class="text-xs text-slate-500 mt-1"></div></div>
+      <div id="rcBody" class="py-4 space-y-2 text-xs"></div>
+      <div class="border-t pt-3 flex justify-between font-bold text-sm"><span>Tổng thanh toán</span><span id="rcTotal" class="text-indigo-600"></span></div>
+      <div class="mt-5 flex gap-2">
+        <button onclick="window.print()" class="flex-1 bg-indigo-600 text-white py-2 rounded-xl text-xs font-semibold">In hóa đơn</button>
+        <button onclick="document.getElementById('receiptModal').classList.add('hidden')" class="flex-1 border py-2 rounded-xl text-xs font-semibold">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allProducts = [], cart = [], posCat = 'ALL';
+    const fmt = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' R$';
+    const titles = { pos:'Bán hàng POS', stock:'Nhập / Xuất kho', cash:'Sổ quỹ Thu / Chi', inventory:'Quản lý Tồn kho' };
+
+    function showToast(msg, ok=true) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `fixed bottom-5 right-5 px-5 py-3 rounded-xl shadow-xl text-xs font-semibold z-50 text-white ${ok?'bg-emerald-600':'bg-rose-600'}`;
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    function switchTab(name) {
+      document.getElementById('pageTitle').textContent = titles[name];
+      ['pos','stock','cash','inventory'].forEach(t => {
+        document.getElementById('tab-'+t).classList.toggle('hidden', t!==name);
+        document.getElementById('nav-'+t).className = t===name
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300';
+      });
+      
+    }
+
+    async function init() {
+      const meta = await (await fetch('/api/meta')).json();
+      ['posStore','stStore','csStore'].forEach(id => document.getElementById(id).innerHTML = meta.stores.map(s=>`<option value="${s.store_id}">${s.store_name}</option>`).join(''));
+      document.getElementById('invCat').innerHTML = '<option value="ALL">Tất cả danh mục</option>' + meta.categories.map(c=>`<option value="${c.category_code}">${c.category_code}</option>`).join('');
+      document.getElementById('posCatPills').innerHTML =
+        `<button onclick="setPosCat('ALL')" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white" data-c="ALL">Tất cả</button>` +
+        meta.categories.map(c=>`<button onclick="setPosCat('${c.category_code}')" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200" data-c="${c.category_code}">${c.category_code}</button>`).join('');
+      const custs = await (await fetch('/api/customers/search')).json();
+      document.getElementById('posCustomer').innerHTML = custs.map(c=>`<option value="${c.customer_id}">${c.customer_code} (${c.segment})</option>`).join('');
+      await refreshProducts();
+      loadMovements(); loadCash(); loadInventory();
+    }
+
+    async function refreshProducts() {
+      allProducts = await (await fetch('/api/products')).json();
+      const lowCnt = allProducts.filter(p => p.qty_on_hand <= p.min_stock).length;
+      const b = document.getElementById('lowBadge'); b.textContent = lowCnt; b.classList.toggle('hidden', lowCnt===0);
+      const opts = allProducts.map(p=>`<option value="${p.product_id}" data-price="${p.list_price}">[${p.sku}] ${p.product_name} (Tồn: ${p.qty_on_hand})</option>`).join('');
+      document.getElementById('stProduct').innerHTML = opts;
+      document.getElementById('stProduct').onchange = () => document.getElementById('stPrice').value = document.getElementById('stProduct').selectedOptions[0]?.dataset.price || 0;
+      document.getElementById('stProduct').onchange();
+      renderPosCatalog();
+    }
+
+    function setPosCat(c) {
+      posCat = c;
+      document.querySelectorAll('.cat-pill').forEach(btn => btn.className = btn.dataset.c===c ? 'cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white' : 'cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200');
+      renderPosCatalog();
+    }
+
+    function renderPosCatalog() {
+      const q = document.getElementById('posSearch').value.toLowerCase().trim();
+      const list = allProducts.filter(p => (posCat==='ALL'||p.category_code===posCat) && (!q||p.sku.toLowerCase().includes(q)||p.product_name.toLowerCase().includes(q)||p.brand_name.toLowerCase().includes(q)));
+      document.getElementById('posGrid').innerHTML = list.slice(0,60).map(p=>`
+        <div onclick="addToCart(${p.product_id})" class="border border-slate-200 hover:border-indigo-500 rounded-xl p-3 cursor-pointer transition hover:shadow-md bg-white flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between text-[11px]"><span class="font-mono font-bold text-indigo-600">${p.sku}</span><span class="px-1.5 py-0.5 rounded ${p.qty_on_hand>5?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700'} font-semibold">${p.qty_on_hand}</span></div>
+            <div class="font-semibold text-xs text-slate-800 mt-1.5 line-clamp-2">${p.product_name}</div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t flex justify-between items-center">
+            <span class="font-bold text-xs text-slate-900">${fmt(p.list_price)}</span>
+            <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs"><i class="fa-solid fa-plus"></i></span>
+          </div>
+        </div>`).join('');
+    }
+
+    function addToCart(pid) {
+      const p = allProducts.find(x=>x.product_id===pid);
+      if (!p || p.qty_on_hand<=0) return showToast('Hết hàng!', false);
+      const ex = cart.find(x=>x.product_id===pid);
+      if (ex) { if (ex.quantity+1>p.qty_on_hand) return showToast('Vượt tồn kho!', false); ex.quantity++; }
+      else cart.push({ product_id:pid, sku:p.sku, name:p.product_name, unit_price:p.list_price, quantity:1, discount_pct:0 });
+      renderCart();
+    }
+
+    function updateCartQty(i, d) { cart[i].quantity += d; if (cart[i].quantity<=0) cart.splice(i,1); renderCart(); }
+    function clearCart() { cart=[]; renderCart(); }
+
+    function renderCart() {
+      let tot = 0;
+      document.getElementById('cartItems').innerHTML = cart.length ? cart.map((c,i)=>{
+        tot += c.unit_price * c.quantity;
+        return `<div class="py-2 flex justify-between items-center gap-2"><div class="min-w-0"><div class="font-semibold truncate">${c.sku} — ${c.name}</div><div class="text-slate-400">${fmt(c.unit_price)}</div></div><div class="flex items-center gap-1.5"><button onclick="updateCartQty(${i},-1)" class="w-6 h-6 rounded bg-slate-100 font-bold">-</button><span class="w-5 text-center font-bold">${c.quantity}</span><button onclick="updateCartQty(${i},1)" class="w-6 h-6 rounded bg-slate-100 font-bold">+</button></div></div>`;
+      }).join('') : '<div class="py-10 text-center text-slate-400">Chưa có sản phẩm trong giỏ</div>';
+      document.getElementById('cartTotal').textContent = fmt(tot);
+    }
+
+    async function checkoutPos() {
+      if (!cart.length) return showToast('Giỏ hàng trống!', false);
+      const res = await fetch('/api/pos/checkout', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ store_id:document.getElementById('posStore').value, customer_id:document.getElementById('posCustomer').value, payment_method:document.getElementById('posPayMethod').value, split_payment:document.getElementById('posSplit').checked, note:document.getElementById('posNote').value, items:cart }) });
+      const d = await res.json();
+      if (!res.ok) return showToast(d.error||'Lỗi', false);
+      clearCart(); document.getElementById('posNote').value='';
+      showToast(`Đã tạo đơn ${d.order_code}`);
+      document.getElementById('rcMeta').textContent = `${d.order_code} • ${d.order_date}`;
+      document.getElementById('rcBody').innerHTML = d.items.map(it=>`<div class="flex justify-between"><span>${it.sku} x${it.qty}</span><span class="font-semibold">${fmt(it.line_rev)}</span></div>`).join('');
+      document.getElementById('rcTotal').textContent = fmt(d.order_total);
+      document.getElementById('receiptModal').classList.remove('hidden');
+      await refreshProducts(); loadMovements(); loadCash(); loadInventory();
+    }
+
+    async function loadMovements() {
+      const rows = await (await fetch(`/api/stock-movements?type=${document.getElementById('stFilter').value}`)).json();
+      document.getElementById('stockTable').innerHTML = rows.length ? rows.map(r=>`<tr><td class="p-2.5 text-slate-400">${r.created_at}</td><td class="p-2.5"><span class="px-2 py-0.5 rounded font-bold ${r.movement_type==='IN'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${r.movement_type}</span></td><td class="p-2.5"><b>${r.sku}</b> — ${r.product_name}<div class="text-slate-400">${r.note||''}</div></td><td class="p-2.5">${r.store_name}</td><td class="p-2.5 text-right font-bold">${r.quantity}</td><td class="p-2.5 text-right">${fmt(r.total_value)}</td></tr>`).join('') : '<tr><td colspan="6" class="p-6 text-center text-slate-400">Chưa có phiếu kho</td></tr>';
+    }
+
+    async function loadCash() {
+      const res = await (await fetch(`/api/cash?type=${document.getElementById('csFilter').value}`)).json();
+      const ti=Number(res.summary.total_in||0), to=Number(res.summary.total_out||0);
+      document.getElementById('sumIn').textContent=fmt(ti); document.getElementById('sumOut').textContent=fmt(to); document.getElementById('sumNet').textContent=fmt(ti-to);
+      document.getElementById('cashTable').innerHTML = res.items.length ? res.items.map(r=>`<tr><td class="p-2.5 text-slate-400">${r.created_at}</td><td class="p-2.5"><span class="px-2 py-0.5 rounded font-bold ${r.tx_type==='IN'?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}">${r.tx_type==='IN'?'THU':'CHI'}</span></td><td class="p-2.5">${r.store_name} • ${r.payment_method}</td><td class="p-2.5">${r.description}</td><td class="p-2.5 text-right font-bold ${r.tx_type==='IN'?'text-emerald-600':'text-rose-600'}">${fmt(r.amount_vnd)}</td></tr>`).join('') : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Chưa có giao dịch</td></tr>';
+    }
+
+    async function loadInventory() {
+      const rows = await (await fetch(`/api/products?q=${encodeURIComponent(document.getElementById('invSearch').value)}&category=${document.getElementById('invCat').value}&stock=${document.getElementById('invStatus').value}`)).json();
+      const val = rows.reduce((s,r)=>s+r.qty_on_hand*r.standard_cost,0);
+      document.getElementById('invValBadge').textContent = `Tổng giá trị tồn: ${fmt(val)}`;
+      document.getElementById('invTable').innerHTML = rows.map(p=>{
+        const bg = p.qty_on_hand===0?'bg-rose-100 text-rose-700':p.qty_on_hand<=p.min_stock?'bg-amber-100 text-amber-700':'bg-emerald-100 text-emerald-700';
+        const lb = p.qty_on_hand===0?'Hết hàng':p.qty_on_hand<=p.min_stock?'Sắp hết':'Còn hàng';
+        return `<tr><td class="p-2.5 font-mono font-bold text-indigo-600">${p.sku}</td><td class="p-2.5 font-medium">${p.product_name}</td><td class="p-2.5 text-slate-500">${p.brand_name}</td><td class="p-2.5 text-right">${fmt(p.list_price)}</td><td class="p-2.5 text-center font-bold">${p.qty_on_hand}</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded font-semibold ${bg}">${lb}</span></td><td class="p-2.5 text-center"><div class="inline-flex gap-1"><input id="adj-${p.product_id}" type="number" value="${p.qty_on_hand}" min="0" class="w-14 border rounded px-1.5 py-0.5 text-center"/><button onclick="adjustStock(${p.product_id})" class="bg-slate-900 text-white px-2 py-0.5 rounded">Lưu</button></div></td></tr>`;
+      }).join('');
+    }
+
+    async function adjustStock(pid) {
+      const res = await fetch('/api/inventory/adjust', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({product_id:pid, qty_on_hand:Number(document.getElementById('adj-'+pid).value)}) });
+      if (res.ok) { showToast('Đã lưu tồn kho'); await refreshProducts(); loadInventory(); }
+    }
+
+    document.getElementById('stockForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const note = document.getElementById('stNote').value;
+      const res = await fetch('/api/stock-movements', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ movement_type:document.getElementById('stType').value, store_id:document.getElementById('stStore').value, product_id:document.getElementById('stProduct').value, quantity:document.getElementById('stQty').value, unit_price:document.getElementById('stPrice').value, note }) });
+      const d = await res.json();
+      if (res.ok) { showToast(`Đã lưu phiếu! Tồn mới: ${d.new_qty}`); document.getElementById('stNote').value=''; await refreshProducts(); loadMovements(); loadInventory(); } else showToast(d.error||'Lỗi', false);
+    };
+
+    document.getElementById('cashForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/cash', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ tx_type:document.getElementById('csType').value, store_id:document.getElementById('csStore').value, payment_method:document.getElementById('csMethod').value, amount_vnd:document.getElementById('csAmount').value, description:document.getElementById('csDesc').value }) });
+      if (res.ok) { showToast('Đã ghi sổ quỹ'); document.getElementById('csAmount').value=''; document.getElementById('csDesc').value=''; loadCash(); }
+    };
+
+    init();
+  </script>
+  <div id="profileModal" class="hidden fixed inset-0 bg-slate-950/60 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-bold text-sm">Thông tin tài khoản (@{{ user.username }})</h3>
+        <button onclick="document.getElementById('profileModal').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="profileForm" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-500 mb-1">Họ và tên</label>
+          <input id="profFullName" value="{{ user.full_name }}" required class="w-full border rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-slate-500 mb-1">Mật khẩu hiện tại (chỉ nhập nếu muốn đổi MK)</label>
+          <input id="profCurPw" type="password" placeholder="Nhập mật khẩu hiện tại" class="w-full border rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-slate-500 mb-1">Mật khẩu mới</label>
+          <input id="profNewPw" type="password" placeholder="Để trống nếu giữ nguyên" class="w-full border rounded-xl px-3 py-2" />
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-2.5 rounded-xl">Lưu thay đổi</button>
+      </form>
+    </div>
+  </div>
+  <script>
+    function openProfileModal() {
+      document.getElementById('profCurPw').value = '';
+      document.getElementById('profNewPw').value = '';
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+    document.getElementById('profileForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/profile', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          full_name: document.getElementById('profFullName').value,
+          current_password: document.getElementById('profCurPw').value,
+          new_password: document.getElementById('profNewPw').value
+        })
+      });
+      const d = await res.json();
+      if (!res.ok) return showToast(d.error || 'Lỗi cập nhật', false);
+      document.getElementById('sidebarFullName').textContent = d.full_name;
+      document.getElementById('profileModal').classList.add('hidden');
+      showToast('Đã cập nhật thông tin tài khoản');
+    };
+  </script>
+
+</body>
+</html>
